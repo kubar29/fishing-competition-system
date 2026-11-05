@@ -25,20 +25,6 @@ const findResultOrThrow = async (id) => {
     return result;
 };
 
-const findStartOrThrow = async (startId) => {
-    const start = await prisma.start.findUnique({
-        where: { id: startId }
-    });
-
-    if (!start) {
-        const error = new Error('Nie znaleziono startu');
-        error.statusCode = 404;
-        throw error;
-    }
-
-    return start;
-};
-
 const findRoundOrThrow = async (roundId) => {
     const round = await prisma.round.findUnique({
         where: { id: roundId }
@@ -61,47 +47,6 @@ exports.getAllResults = async () => {
 
 exports.getResultById = async (id) => {
     return await findResultOrThrow(id);
-};
-
-exports.createResult = async (data) => {
-    await findStartOrThrow(data.startId);
-
-    try {
-        return await prisma.result.create({
-            data,
-            include: resultInclude
-        });
-    } catch (error) {
-        if (error.code === 'P2002') {
-            const conflictError = new Error('Ten start ma już przypisany wynik');
-            conflictError.statusCode = 409;
-            throw conflictError;
-        }
-
-        throw error;
-    }
-};
-
-exports.updateResult = async (id, data) => {
-    await findResultOrThrow(id);
-
-    return await prisma.result.update({
-        where: { id },
-        data,
-        include: resultInclude
-    });
-};
-
-exports.deleteResult = async (id) => {
-    await findResultOrThrow(id);
-
-    await prisma.result.delete({
-        where: { id }
-    });
-
-    return {
-        message: 'Usunięto wynik'
-    };
 };
 
 exports.getResultsByRoundId = async (roundId) => {
@@ -159,15 +104,7 @@ exports.getResultsByCompetitionRoundAndSector = async (
                 sectorId
             }
         },
-        include: {
-            start: {
-                include: {
-                    competitor: true,
-                    round: true,
-                    sector: true
-                }
-            }
-        },
+        include: resultInclude,
         orderBy: {
             placeInSector: 'asc'
         }

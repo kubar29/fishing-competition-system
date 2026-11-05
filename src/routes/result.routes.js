@@ -20,11 +20,41 @@ const resultController = require('../controllers/result.controller');
  */
 router.get('/', resultController.getAllResults);
 
+/**
+ * @swagger
+ * /results/competition/{competitionId}/round/{roundId}/sector/{sectorId}:
+ *   get:
+ *     summary: Pobierz wyniki dla sektora w wybranej turze i zawodach
+ *     tags: [Results]
+ *     parameters:
+ *       - in: path
+ *         name: competitionId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID zawodów
+ *       - in: path
+ *         name: roundId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID tury
+ *       - in: path
+ *         name: sectorId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID sektora
+ *     responses:
+ *       200:
+ *         description: Lista wyników dla wskazanego sektora
+ *       404:
+ *         description: Nie znaleziono zawodów, tury lub sektora
+ */
 router.get(
     '/competition/:competitionId/round/:roundId/sector/:sectorId',
     resultController.getResultsByCompetitionRoundAndSector
 );
-
 
 /**
  * @swagger
@@ -45,7 +75,6 @@ router.get(
  *         description: Nie znaleziono tury
  */
 router.get('/round/:id', resultController.getResultsByRoundId);
-
 
 /**
  * @swagger
@@ -96,8 +125,8 @@ router.get(
  *         schema:
  *           type: integer
  *     responses:
- *       201:
- *         description: Wyniki zostały wygenerowane
+ *       200:
+ *         description: Wyniki sektora zostały wygenerowane lub przeliczone
  *       404:
  *         description: Nie znaleziono tury lub sektora
  *       403:
@@ -106,10 +135,9 @@ router.get(
 router.post(
     '/generate/round/:roundId/sector/:sectorId',
     authMiddleware,
-    roleMiddleware('ADMIN', 'ORGANIZER', 'JUDGE'),
+    roleMiddleware('ADMIN', 'ORGANIZER'),
     resultController.generateSectorResults
 );
-
 
 /**
  * @swagger
@@ -132,130 +160,5 @@ router.post(
 router.get('/:id', resultController.getResultById);
 
 
-/**
- * @swagger
- * /results:
- *   post:
- *     summary: Utwórz wynik
- *     tags: [Results]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - startId
- *             properties:
- *               startId:
- *                 type: integer
- *                 example: 1
- *               placeInSector:
- *                 type: integer
- *                 example: 1
- *               sectorPoints:
- *                 type: number
- *                 example: 1
- *               finalPoints:
- *                 type: number
- *                 example: 1
- *               status:
- *                 type: string
- *                 enum: [PENDING, CONFIRMED, DISQUALIFIED]
- *               notes:
- *                 type: string
- *                 example: Wynik zatwierdzony
- *     responses:
- *       201:
- *         description: Utworzono wynik
- *       404:
- *         description: Nie znaleziono startu
- *       409:
- *         description: Ten start ma już przypisany wynik
- */
-router.post(
-    '/',
-    authMiddleware,
-    roleMiddleware('ADMIN', 'ORGANIZER', 'JUDGE'),
-    resultController.createResult
-);
-
-
-
-/**
- * @swagger
- * /results/{id}:
- *   put:
- *     summary: Aktualizuj wynik
- *     tags: [Results]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               placeInSector:
- *                 type: integer
- *               sectorPoints:
- *                 type: number
- *               finalPoints:
- *                 type: number
- *               status:
- *                 type: string
- *                 enum: [PENDING, CONFIRMED, DISQUALIFIED]
- *               notes:
- *                 type: string
- *     responses:
- *       200:
- *         description: Wynik zaktualizowany
- *       404:
- *         description: Nie znaleziono wyniku
- */
-router.put(
-    '/:id',
-    authMiddleware,
-    roleMiddleware('ADMIN', 'ORGANIZER', 'JUDGE'),
-    resultController.updateResult
-);
-
-
-/**
- * @swagger
- * /results/{id}:
- *   delete:
- *     summary: Usuń wynik
- *     tags: [Results]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *     responses:
- *       200:
- *         description: Wynik usunięty
- *       404:
- *         description: Nie znaleziono wyniku
- *       403:
- *         description: Brak uprawnień
- */
-router.delete(
-    '/:id',
-    authMiddleware,
-    roleMiddleware('ADMIN', 'ORGANIZER'),
-    resultController.deleteResult
-);
 
 module.exports = router;
