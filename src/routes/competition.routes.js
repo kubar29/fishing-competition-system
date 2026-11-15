@@ -58,15 +58,31 @@ router.get('/:id', competitionController.getCompetitionById);
  *             type: object
  *             required:
  *               - name
- *               - date
+ *               - startDate
+ *               - endDate
+ *               - venue
  *             properties:
  *               name:
  *                 type: string
- *                 example: Grand Prix Polski
- *               date:
+ *                 example: Puchar Jesieni
+ *               startDate:
  *                 type: string
- *                 format: date
- *                 example: 2026-07-15
+ *                 format: date-time
+ *                 example: 2026-11-20T08:00:00.000Z
+ *               endDate:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2026-11-20T15:00:00.000Z
+ *               venue:
+ *                 type: string
+ *                 example: Grodzisk Mazowiecki
+ *               rank:
+ *                 type: string
+ *                 enum: [FRIENDLY, CLUB, DISTRICT, GPP]
+ *                 example: CLUB
+ *               description:
+ *                 type: string
+ *                 example: Zawody klubowe
  *     responses:
  *       201:
  *         description: Utworzono zawody
@@ -98,6 +114,7 @@ router.post(
  *         required: true
  *         schema:
  *           type: integer
+ *         description: ID zawodów
  *     requestBody:
  *       required: true
  *       content:
@@ -107,16 +124,36 @@ router.post(
  *             properties:
  *               name:
  *                 type: string
- *               date:
+ *                 example: Puchar Jesieni 2026
+ *               startDate:
  *                 type: string
- *                 format: date
+ *                 format: date-time
+ *                 example: 2026-11-21T08:00:00.000Z
+ *               endDate:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2026-11-21T15:00:00.000Z
+ *               venue:
+ *                 type: string
+ *                 example: Grodzisk Mazowiecki
+ *               rank:
+ *                 type: string
+ *                 enum: [FRIENDLY, CLUB, DISTRICT, GPP]
+ *                 example: DISTRICT
+ *               description:
+ *                 type: string
+ *                 example: Zaktualizowany opis zawodów
  *     responses:
  *       200:
  *         description: Zawody zaktualizowane
- *       404:
- *         description: Nie znaleziono zawodów
+ *       400:
+ *         description: Błędne dane wejściowe
+ *       401:
+ *         description: Brak autoryzacji
  *       403:
  *         description: Brak uprawnień
+ *       404:
+ *         description: Nie znaleziono zawodów
  */
 router.put(
     '/:id',
@@ -151,7 +188,7 @@ router.put(
 router.delete(
     '/:id',
     authMiddleware,
-    roleMiddleware('ADMIN'),
+    roleMiddleware('ADMIN', 'ORGANIZER'),
     competitionController.deleteCompetition
 );
 

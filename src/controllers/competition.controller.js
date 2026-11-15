@@ -25,6 +25,7 @@ exports.getAllCompetitions = async (req, res) => {
 exports.createCompetition = async (req, res) => {
     try {
         const errors = validateCreateCompetitionDto(req.body);
+        
 
         if (errors.length > 0) {
             return res.status(400).json({
@@ -34,8 +35,12 @@ exports.createCompetition = async (req, res) => {
         }
 
         const data = mapCreateCompetitionDto(req.body);
+        const organizerId = req.user.userId;
 
-        const newCompetition = await competitionService.createCompetition(data);
+        const newCompetition = await competitionService.createCompetition(
+            data,
+            organizerId
+        );
 
         res.status(201).json(newCompetition);
     } catch (error) {
@@ -82,7 +87,7 @@ exports.updateCompetition = async (req, res) => {
 
         const data = mapUpdateCompetitionDto(req.body);
 
-        const updatedCompetition = await competitionService.updateCompetition(id, data);
+        const updatedCompetition = await competitionService.updateCompetition(id, data, req.user);
 
         res.json(updatedCompetition);
     } catch (error) {
@@ -100,7 +105,7 @@ exports.deleteCompetition = async (req, res) => {
     try {
         const id = validateIdParam(req.params.id);
 
-        const result = await competitionService.deleteCompetition(id);
+        const result = await competitionService.deleteCompetition(id, req.user);
 
         res.json(result);
     } catch (error) {

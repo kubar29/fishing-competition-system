@@ -14,6 +14,17 @@ const findCompetitionOrThrow = async (id) => {
     return competition;
 };
 
+const validateCompetitionAccess = (competition, user) =>{
+    if( 
+        user.role === 'ORGANIZER' &&
+        competition.organizerId !== user.userId
+    ) {
+        const error = new Error('Brak dostępu do tych zawodów');
+        error.statusCode = 403;
+        throw error;
+    }
+};
+
 exports.getAllCompetitions = async () => {
     return await prisma.competition.findMany();
 };
@@ -22,14 +33,31 @@ exports.getCompetitionById = async (id) => {
     return await findCompetitionOrThrow(id);
 };
 
-exports.createCompetition = async (data) => {
+exports.createCompetition = async (data, organizerId) => {
     return await prisma.competition.create({
-        data
+        data:{
+            ...data,
+            organizerId
+        }
     });
 };
 
-exports.updateCompetition = async (id, data) => {
-    await findCompetitionOrThrow(id);
+exports.updateCompetition = async (id, data, user) => {
+    const competition = await findCompetitionOrThrow(id);
+
+    validateCompetitionAccess(competition, user);
+
+    const finalStartDate = data.startDate ?? competition.startDate;
+
+    const finalEndDate = data.endDate ?? competition.endDate;
+
+    if (finalEndDate.getTime() < finalStartDate.getTime()) {
+    const error = new Error(
+        'Data zakończenia zawodów nie może być przed datą rozpoczęcia zawodów'
+    );
+    error.statusCode = 400;
+    throw error;
+}
 
     return await prisma.competition.update({
         where: { id },
@@ -37,8 +65,10 @@ exports.updateCompetition = async (id, data) => {
     });
 };
 
-exports.deleteCompetition = async (id) => {
-    await findCompetitionOrThrow(id);
+exports.deleteCompetition = async (id, user) => {
+    const competition = await findCompetitionOrThrow(id);
+
+    validateCompetitionAccess(competition, user);
 
     await prisma.competition.delete({
         where: { id }
