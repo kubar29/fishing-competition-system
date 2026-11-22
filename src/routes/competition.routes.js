@@ -4,7 +4,7 @@ const authMiddleware = require('../middleware/auth.middleware');
 const roleMiddleware = require('../middleware/role.middleware');
 
 const competitionController = require('../controllers/competition.controller')
-
+const competitionSettingsController = require('../controllers/competitionSettings.controller');
 
 /**
  * @swagger
@@ -102,6 +102,58 @@ router.post(
 
 /**
  * @swagger
+ * /competitions/{id}/settings:
+ *   put:
+ *     summary: Zapisz ustawienia zawodów
+ *     tags: [Competitions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID zawodów
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - roundCount
+ *               - assignmentMode
+ *             properties:
+ *               roundCount:
+ *                 type: integer
+ *                 minimum: 1
+ *                 example: 2
+ *               assignmentMode:
+ *                 type: string
+ *                 enum: [DRAW, MANUAL]
+ *                 example: DRAW
+ *     responses:
+ *       200:
+ *         description: Ustawienia zawodów zapisane
+ *       400:
+ *         description: Błędne dane wejściowe
+ *       401:
+ *         description: Brak autoryzacji
+ *       403:
+ *         description: Brak dostępu do zawodów
+ *       404:
+ *         description: Nie znaleziono zawodów
+ */
+router.put(
+    '/:id/settings',
+    authMiddleware,
+    roleMiddleware('ADMIN', 'ORGANIZER'),
+    competitionSettingsController.saveCompetitionSettings
+);
+
+/**
+ * @swagger
  * /competitions/{id}:
  *   put:
  *     summary: Aktualizuj zawody
@@ -161,7 +213,6 @@ router.put(
     roleMiddleware('ADMIN', 'ORGANIZER'),
     competitionController.updateCompetition
 );
-
 
 /**
  * @swagger
