@@ -5,6 +5,7 @@ const roleMiddleware = require('../middleware/role.middleware');
 
 const competitionController = require('../controllers/competition.controller')
 const competitionSettingsController = require('../controllers/competitionSettings.controller');
+const competitionStructureController = require('../controllers/competitionStructure.controller');
 
 /**
  * @swagger
@@ -150,6 +151,110 @@ router.put(
     authMiddleware,
     roleMiddleware('ADMIN', 'ORGANIZER'),
     competitionSettingsController.saveCompetitionSettings
+);
+
+
+/**
+ * @swagger
+ * /competitions/{id}/structure:
+ *   put:
+ *     summary: Zapisz strukturę zawodów
+ *     description: >
+ *       Tworzy lub zastępuje strukturę tur i sektorów zawodów.
+ *       Liczba tur musi być zgodna z ustawieniami zawodów.
+ *       Struktura sektorów jest identyczna dla wszystkich tur.
+ *       Po zapisaniu struktury kreator przechodzi do etapu PARTICIPANTS.
+ *     tags: [Competitions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *         description: ID zawodów
+ *         example: 5
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - rounds
+ *               - sectors
+ *             properties:
+ *               rounds:
+ *                 type: array
+ *                 minItems: 1
+ *                 description: Lista tur zawodów
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - date
+ *                   properties:
+ *                     date:
+ *                       type: string
+ *                       format: date
+ *                       example: '2027-06-12'
+ *               sectors:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 26
+ *                 description: >
+ *                   Wspólna struktura sektorów dla wszystkich tur.
+ *                   Nazwy muszą stanowić kolejne wielkie litery
+ *                   alfabetu, rozpoczynając od A, bez duplikatów.
+ *                 items:
+ *                   type: object
+ *                   required:
+ *                     - name
+ *                     - category
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       pattern: '^[A-Z]$'
+ *                       example: A
+ *                     category:
+ *                       type: string
+ *                       enum: [OPEN, SENIOR, WOMAN, U25, U20, U15, MASTER55, MASTER65]
+ *                       example: SENIOR
+ *           example:
+ *             rounds:
+ *               - date: '2027-06-12'
+ *               - date: '2027-06-13'
+ *             sectors:
+ *               - name: A
+ *                 category: SENIOR
+ *               - name: B
+ *                 category: SENIOR
+ *               - name: C
+ *                 category: U20
+ *     responses:
+ *       200:
+ *         description: Struktura zawodów została zapisana
+ *       400:
+ *         description: Nieprawidłowe dane wejściowe
+ *       401:
+ *         description: Brak lub nieprawidłowy token autoryzacyjny
+ *       403:
+ *         description: Brak uprawnień do modyfikacji zawodów
+ *       404:
+ *         description: Nie znaleziono zawodów
+ *       409:
+ *         description: >
+ *           Aktualny stan zawodów nie pozwala na zapisanie struktury
+ *           lub liczba tur jest niezgodna z ustawieniami.
+ *       500:
+ *         description: Wewnętrzny błąd serwera
+ */
+router.put(
+    '/:id/structure',
+    authMiddleware,
+    roleMiddleware('ADMIN', 'ORGANIZER'),
+    competitionStructureController.saveCompetitionStructure
 );
 
 /**
