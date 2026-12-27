@@ -137,6 +137,12 @@ exports.calculateSectorResults = async (roundId, sectorId) => {
     }
 
     // Docelowo chcę pobierać liczebność najliczniejszego sektora danej kategorii, według zasad ZOSW
+    
+    if(sector.capacity === null || sector.capacity <= 0) {
+        const error = new Error('Nieznana liczba stanowisk w sektorze!');
+        error.statusCode =  409;
+        throw error;
+    }
     const unclassifiedPoints = sector.capacity + 1;
 
     dnsStarts.forEach((start) => {

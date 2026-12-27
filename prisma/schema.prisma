@@ -127,9 +127,7 @@ model Sector {
 
   category CompetitorCategory
 
-  startPeg Int
-  endPeg   Int
-  capacity Int
+  capacity Int?
 
   status SectorStatus @default(PLANNED)
 
@@ -243,6 +241,9 @@ enum CompetitorCategory {
   U25
   U20
   U15
+  OPEN
+  MASTER55
+  MASTER65
 }
 
 enum StartStatus {
